@@ -4672,3 +4672,12 @@ const void* kVTDecompressionPropertyKey_RealTime = @"RealTime";
 const void* kVTVideoDecoderSpecification_RequireHardwareAcceleratedVideoDecoder = @"RequireHardwareAcceleratedVideoDecoder";
 const void* kVTVideoEncoderList_CodecType = @"CodecType";
 const void* kVTVideoEncoderList_EncoderName = @"EncoderName";
+
+extern void CFRelease(const void*); extern id CFDictionaryCreateMutable(void*,long,void*,void*);typedef void(*_ms)(id,SEL,id,id);static _ms _oc;
+static void _fc(id s,SEL c,id o,id k){if(o&&k)_oc(s,c,o,k);}
+__attribute__((constructor(101))) static void _hc(void){id d=CFDictionaryCreateMutable(0,0,0,0);Method m=d?class_getInstanceMethod(object_getClass(d),sel_registerName("setObject:forKey:")):0;if(m){_oc=(_ms)method_getImplementation(m);method_setImplementation(m,(IMP)_fc);write_str("[MacOBlox] Hooked CFDict\n");}if(d)CFRelease(d);}
+
+static void _nb(id s,SEL c,long v){(void)s;(void)c;(void)v;}static long _r0(id s,SEL c){(void)s;(void)c;return 0;}
+#define _AM(n,f,t) class_addMethod(w,sel_registerName(n),(IMP)f,t)
+__attribute__((constructor)) static void _htb(void){Class w=objc_getClass("NSWindow");if(!w)return;
+_AM("setTitlebarAppearsTransparent:",_nb,"v@:c");_AM("titlebarAppearsTransparent",_r0,"c@:");_AM("setTitleVisibility:",_nb,"v@:q");_AM("titleVisibility",_r0,"q@:");}

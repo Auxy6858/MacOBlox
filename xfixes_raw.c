@@ -121,11 +121,19 @@ static int connect_display_on(int *out) {
 }
 
 /* Connection setup; returns the first screen's root window and visual. */
+extern int open(const char*,int,...);
+static size_t xauth_setup(unsigned char *r){
+const char *xa=getenv("XAUTHORITY");if(!xa||!xa[0])return 12;
+int f=open(xa,0);if(f<0){char p[512]="/Volumes/SystemRoot";int i=19,j=0;while(xa[j]&&i<511)p[i++]=xa[j++];p[i]=0;f=open(p,0);}
+if(f<0)return 12;
+unsigned char b[4096];ssize_t n=read(f,b,4096);close(f);for(ssize_t o=0;o+10<=n;){o+=2;int al=(b[o]<<8)|b[o+1];o+=2+al;if(o+2>n)break;int dl=(b[o]<<8)|b[o+1];o+=2+dl;if(o+2>n)break;int nl=(b[o]<<8)|b[o+1];o+=2;if(o+nl+2>n)break;unsigned char *np=b+o;o+=nl;int kl=(b[o]<<8)|b[o+1];o+=2;if(o+kl>n)break;unsigned char *kp=b+o;o+=kl;
+if(nl==18&&!memcmp(np,"MIT-MAGIC-COOKIE-1",18)&&kl<=64){r[6]=nl;r[7]=nl>>8;r[8]=kl;r[9]=kl>>8;size_t k=12;for(int i=0;i<nl;i++)r[k++]=np[i];k=(k+3)&~3u;for(int i=0;i<kl;i++)r[k++]=kp[i];return (k+3)&~3u;}}return 12;}
+
 static int setup_on(int fd, unsigned int *root, unsigned int *visual) {
     /* 'l' = little endian, protocol 11.0, no authorization. */
-    unsigned char request[12] = {'l', 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    unsigned char request[128] = {'l', 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     unsigned char header[8];
-    if (!write_all_on(fd, request, sizeof request) || !read_all_on(fd, header, sizeof header) ||
+    if (!write_all_on(fd, request, xauth_setup(request)) || !read_all_on(fd, header, sizeof header) ||
         header[0] != 1)
         return 0;
     unsigned int body_length = *(unsigned short *)(header + 6) * 4u;

@@ -129,3 +129,5 @@ void *SCNetworkServiceGetInterface(const void *service) { (void)service; return 
 const void *SCNetworkInterfaceGetInterfaceType(const void *interface) {
     (void)interface; return NULL;
 }
+
+const void *kCGImageDestinationOptimizeColorForSharing = __builtin___CFStringMakeConstantString("kCGImageDestinationOptimizeColorForSharing");
